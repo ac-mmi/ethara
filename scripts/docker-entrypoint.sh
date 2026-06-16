@@ -2,9 +2,18 @@
 set -eu
 
 if [ -n "${DATABASE_URL:-}" ]; then
+    # Normalize provider-supplied URLs (e.g. Render/Heroku give "postgres://"
+    # or bare "postgresql://") to the psycopg v3 driver this app ships with.
+    # Any explicit driver such as "postgresql+psycopg://" is left untouched.
     case "$DATABASE_URL" in
+        postgresql+*://*)
+            ;;
         postgres://*)
             DATABASE_URL="postgresql+psycopg://${DATABASE_URL#postgres://}"
+            export DATABASE_URL
+            ;;
+        postgresql://*)
+            DATABASE_URL="postgresql+psycopg://${DATABASE_URL#postgresql://}"
             export DATABASE_URL
             ;;
     esac
